@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Logs and local emulator data
+*.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+.firestore/
+emulator-data/
+
+# Build and test output
+coverage/
+dist/
+build/
+*.sarif
+*-report.json
+*-report.md
+audit-output/
+
+# Environment and credentials
+.env
+.env.*
+*.pem
+*service-account*.json
+!.github/workflows/*.yml
+
+# Editors and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

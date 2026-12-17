@@ -1,0 +1,51 @@
+{
+  "name": "firebase-deep-shield",
+  "version": "1.0.0",
+  "description": "Multi-engine defensive security auditor for Firebase projects: Firestore rules, Storage rules, client and Cloud Functions code, hosting config, and safe local emulator attack simulation.",
+  "license": "MIT",
+  "author": "firebase-deep-shield contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vishundayalarya-dot/firebase-deep-shield.git"
+  },
+  "homepage": "https://github.com/vishundayalarya-dot/firebase-deep-shield#readme",
+  "bugs": {
+    "url": "https://github.com/vishundayalarya-dot/firebase-deep-shield/issues"
+  },
+  "type": "commonjs",
+  "main": "analyzers/rules-logic-analyzer.js",
+  "bin": {
+    "firebase-deep-shield": "cli/index.js"
+  },
+  "files": [
+    "cli",
+    "analyzers",
+    "simulator",
+    "reporters",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "audit:sample": "node cli/index.js tests/vulnerable-sample --fail-on never",
+    "simulate:sample": "firebase emulators:exec --only firestore --project demo-firebase-deep-shield \"node cli/index.js tests/vulnerable-sample --simulate --fail-on never\"",
+    "test": "node --test tests/cli.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "firebase",
+    "firestore",
+    "security",
+    "auditor",
+    "rules",
+    "devsecops",
+    "storage",
+    "cloud-functions",
+    "cli"
+  ],
+  "optionalDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.19.0"
+  }
+}

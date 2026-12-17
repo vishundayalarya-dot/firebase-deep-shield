@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// Intentionally vulnerable Firestore rules used as an audit fixture.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    match /users/{userId} {
+      // BOLA: any signed-in user can read any user's document.
+      allow get: if isSignedIn();
+
+      // Unbounded BOLA list scraping: no owner filter and no query limit.
+      allow list: if isSignedIn();
+
+      // Mass assignment and privilege escalation on create.
+      allow create: if isOwner(userId);
+
+      // Privilege escalation: the owner can change role, credits, plan, and more.
+      allow update: if isOwner(userId);
+
+      allow delete: if isOwner(userId) || isAdmin();
+
+      // Safe nested match example: owner checks, bounded lists, allowlisted
+      // fields, and type checks.
+      match /notes/{noteId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId) && request.query.limit <= 20;
+        allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['body', 'createdAt'])
+          && request.resource.data.body is string
+          && request.resource.data.createdAt is timestamp;
+        allow update: if isOwner(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body'])
+          && request.resource.data.body is string;
+        allow delete: if isOwner(userId);
+      }
+
+      // Recursive wildcard: opens every subcollection below a user document.
+      match /{document=**} {
+        allow read: if true;
+      }
+    }
+
+    match /payments/{paymentId} {
+      // Any signed-in user can read or change any payment.
+      allow get, list: if isSignedIn() && request.query.limit <= 20;
+      allow update: if isSignedIn();
+    }
+
+    // Bounded list rule, but still open to scraping by any signed-in user.
+    match /posts/{postId} {
+      allow list: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['title', 'body', 'published', 'createdAt'])
+        && request.resource.data.title is string
+        && request.resource.data.body is string
+        && request.resource.data.published is bool;
+    }
+
+    // Admin-only catch-all. A recursive wildcard is acceptable here because
+    // every access path requires an admin claim.
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
